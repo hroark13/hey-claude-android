@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -40,3 +40,9 @@ jobs:
         with:
           name: hey-claude-apk
           path: app/build/outputs/apk/debug/*.apk
+      - name: Publish a public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/*.apk hey-claude.apk
+          gh release create "build-${{ github.run_number }}" hey-claude.apk --title "Hey Claude build ${{ github.run_number }}" --notes "Debug build from GitHub Actions" --latest
